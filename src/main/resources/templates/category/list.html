@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Categories</title>
+</head>
+<body>
+<section layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="m-0">Categories</h2>
+        <a class="btn btn-primary" th:href="@{/categories/new}">Create</a>
+    </div>
+
+    <form class="row g-2 mb-3" method="get" th:action="@{/categories}">
+        <div class="col-auto">
+            <input class="form-control" type="text" name="keyword" placeholder="Search by name..."
+                   th:value="${keyword}">
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-outline-secondary" type="submit">Search</button>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Active</th>
+                <th>Created</th>
+                <th class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c, stat : ${page.content}">
+                <td th:text="${stat.index + 1 + page.number * page.size}">1</td>
+                <td th:text="${c.name}">Name</td>
+                <td th:text="${c.description}">Description</td>
+                <td>
+                    <span th:text="${c.active} ? 'Yes' : 'No'">Yes</span>
+                </td>
+                <td th:text="${#temporals.format(c.createdAt, 'yyyy-MM-dd HH:mm')}">2025-01-01</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-primary me-1" th:href="@{'/categories/' + ${c.id} + '/edit'}">Edit</a>
+                    <form th:action="@{'/categories/' + ${c.id}}" method="post" class="d-inline">
+                        <input type="hidden" name="_method" value="delete"/>
+                        <button class="btn btn-sm btn-outline-danger" type="submit"
+                                onclick="return confirm('Delete this category?');">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${page.content.isEmpty()}">
+                <td colspan="6" class="text-center">No categories found.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <nav th:if="${page.totalPages > 1}" aria-label="Pagination">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/categories(page=${page.number - 1}, size=${page.size}, keyword=${keyword})}">Previous</a>
+            </li>
+            <li class="page-item" th:each="i : ${pageNumbers}"
+                th:classappend="${i} == ${page.number} ? 'active'">
+                <a class="page-link"
+                   th:text="${i + 1}"
+                   th:href="@{/categories(page=${i}, size=${page.size}, keyword=${keyword})}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/categories(page=${page.number + 1}, size=${page.size}, keyword=${keyword})}">Next</a>
+            </li>
+        </ul>
+    </nav>
+</section>
+</body>
+</html>
